@@ -1,0 +1,51 @@
+<!doctype html><html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Claude Code + Amazon Ergo setup</title><style>body{margin:0;background:#141022;color:#EEEAFB;font:17px/1.6 system-ui,Segoe UI,sans-serif}.w{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:28px;line-height:1.25}h2{margin:30px 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#C6F432}
+pre{background:#0B0816;border:1px solid #3A2F6B;border-radius:12px;padding:12px;overflow-x:auto;font-size:14px}code{font-family:JetBrains Mono,Consolas,monospace;color:#C9BCFF}
+li{margin:8px 0;overflow-wrap:anywhere}.b{font-weight:800;font-size:20px}.b span{color:#8C74F2}a{color:#C6F432}</style></head><body><div class="w"><div class="b">shashikant<span>.ai</span></div><h1>Claude Code + Amazon Ergo: exact setup (comment ERGO)</h1>
+<p>Plan Opus se, coding Ergo se. Do raaste. Official AWS page aur plugin README se (14 Dec 2026); humne khud run nahi kiya.</p>
+<h2>Raasta 1: azergo plugin (plan = Opus, subagents = Ergo)</h2>
+<p>Third-party plugin (github.com/Mrgwaps/azergo), Amazon ya Anthropic ka nahi.</p>
+<p>Chahiye: Claude Code, Claude login (Pro/Max/Team) ya ANTHROPIC_API_KEY, AWS account jisme Bedrock pe Ergo access ho.</p>
+<ol>
+<li>Claude Code mein plugin install karo:
+<pre><code>/plugin marketplace add Mrgwaps/azergo
+/plugin install azergo@azergo</code></pre>
+<li>Ek baar setup chalao (AWS CLI aur uv na ho toh Windows pe khud install karta hai, phir <code>aws login</code>):
+<div class=s>• Windows: <code>.\scripts\azergo-setup.ps1</code></div>
+<div class=s>• Mac/Linux: <code>./scripts/azergo-setup.sh</code></div>
+<div class=s>• Ya Claude Code ke andar: <code>/azergo:ergo-setup</code></div>
+<li>Chalao:
+<pre><code>claude-ergo                 # hybrid: plan Opus, subagents Ergo
+claude-ergo --mode ergo     # sab kuch Ergo pe
+claude-ergo doctor          # test</code></pre>
+<li>Agar settings ignore ho rahi hain: <code>~/.claude/settings.json</code> ke <code>env</code> se <code>ANTHROPIC_MODEL</code> aur <code>CLAUDE_CODE_USE_BEDROCK</code> hata do.
+</ol>
+<h2>Raasta 2: official AWS tareeka (sab kuch Ergo pe)</h2>
+<p>Source: docs.aws.amazon.com, &quot;Amazon Ergo 1.0 with coding tools&quot;. Mac/Linux (bash) ke liye likha hai.</p>
+<ol>
+<li>Bedrock console mein API key banao aur <code>AWS_BEARER_TOKEN_BEDROCK</code> mein rakho. IAM policy mein <code>bedrock:InvokeModel</code> aur <code>bedrock:InvokeModelWithResponseStream</code> chahiye.
+<li><code>~/ergo-claude-code/litellm.yaml</code> mein model <code>openai/global.amazon.ergo-1.0</code>, api_base <code>https://bedrock-runtime.us-west-2.amazonaws.com/openai/v1</code>, api_key <code>os.environ/AWS_BEARER_TOKEN_BEDROCK</code>, master_key <code>sk-ergo-local</code>.
+<li>Proxy chalao:
+<pre><code>uv tool run --from &#x27;litellm[proxy]&#x27; litellm --config ~/ergo-claude-code/litellm.yaml --host 127.0.0.1 --port 4000</code></pre>
+<li>Launcher <code>~/ergo-claude-code/claude-ergo</code> (<code>chmod +x</code>):
+<pre><code>export ANTHROPIC_BASE_URL=&quot;http://127.0.0.1:4000&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;sk-ergo-local&quot;
+export ANTHROPIC_MODEL=&quot;global.amazon.ergo-1.0&quot;
+export ANTHROPIC_DEFAULT_OPUS_MODEL=&quot;global.amazon.ergo-1.0&quot;
+export ANTHROPIC_DEFAULT_SONNET_MODEL=&quot;global.amazon.ergo-1.0&quot;
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=&quot;global.amazon.ergo-1.0&quot;
+export CLAUDE_CODE_SUBAGENT_MODEL=&quot;global.amazon.ergo-1.0&quot;
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=&quot;1048568&quot;
+unset CLAUDE_CODE_USE_BEDROCK
+exec claude &quot;$@&quot;</code></pre>
+<li>Project folder mein <code>~/ergo-claude-code/claude-ergo</code> chalao.
+</ol>
+<p>Dhyan do: model ID <code>global.amazon.ergo-1.0</code> (ya US ke liye <code>us.amazon.ergo-1.0</code>); sirf <code>amazon.ergo-1.0</code> kaam nahi karta. Ergo hamesha &quot;reasoning&quot; karta hai, output limit kam se kam 8,192 tokens rakho.</p>
+<h2>Sources</h2>
+<ul>
+<li>AWS: docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html</li>
+<li>azergo: github.com/Mrgwaps/azergo</li>
+<li>Model card: huggingface.co/Amazon-FMR/Ergo</li>
+<li>Claude price: platform.claude.com/docs/en/about-claude/pricing</li>
+</ul>
+<p>@shashikant.ai</p></div></body></html>
